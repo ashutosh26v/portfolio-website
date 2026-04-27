@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ashutosh Vishwakarma — Researcher & Nanofabricator</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg:       #f4f7ff;
+    --bg2:      #ffffff;
+    --bg3:      #eaefff;
+    --accent:   #2f5de8;
+    --accent2:  #0891b2;
+    --text:     #0d1b3e;
+    --muted:    #5a6a8a;
+    --border:   rgba(47,93,232,0.14);
+    --card:     #ffffff;
+    --shadow:   0 2px 20px rgba(47,93,232,0.09);
+    --glow:     0 4px 32px rgba(47,93,232,0.18);
+    --radius:   14px;
+    --font:     'Inter', system-ui, sans-serif;
+  }
+  html { scroll-behavior: smooth; }
+  body { font-family: var(--font); background: var(--bg); color: var(--text); line-height: 1.65; overflow-x: hidden; }
+  a { color: var(--accent); text-decoration: none; transition: color .2s; }
+  a:hover { color: var(--accent2); }
+  ::selection { background: rgba(47,93,232,.18); }
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 3px; }
+
+  /* Canvas */
+  #canvas-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: .55; }
+
+  /* Layout */
+  .container { max-width: 1060px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
+  section { padding: 96px 0; }
+  .section-label { font-size: .77rem; letter-spacing: .15em; text-transform: uppercase; color: var(--accent2); margin-bottom: 8px; font-weight: 700; }
+  .section-title {
+    font-size: clamp(1.75rem, 4vw, 2.4rem); font-weight: 800; margin-bottom: 52px;
+    background: linear-gradient(120deg, var(--text) 55%, var(--accent));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    backdrop-filter: blur(20px) saturate(200%);
+    background: rgba(244,247,255,.85);
+    border-bottom: 1px solid var(--border);
+    transition: box-shadow .3s;
+  }
+  nav.scrolled { box-shadow: 0 2px 24px rgba(47,93,232,.1); }
+  .nav-inner { max-width: 1060px; margin: 0 auto; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; height: 62px; }
+  .nav-logo {
+    font-weight: 800; font-size: 1.05rem; letter-spacing: .02em;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+  .nav-links { display: flex; gap: 32px; list-style: none; }
+  .nav-links a { font-size: .87rem; font-weight: 500; color: var(--muted); letter-spacing: .03em; transition: color .2s; }
+  .nav-links a:hover { color: var(--accent); }
+  .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; background: none; border: none; padding: 4px; }
+  .hamburger span { display: block; width: 22px; height: 2px; background: var(--text); border-radius: 2px; transition: .3s; }
+  .mobile-menu { display: none; flex-direction: column; background: var(--bg2); border-top: 1px solid var(--border); padding: 16px 24px; }
+  .mobile-menu.open { display: flex; }
+  .mobile-menu a { padding: 10px 0; font-size: .95rem; color: var(--muted); border-bottom: 1px solid var(--border); }
+  .mobile-menu a:last-child { border-bottom: none; }
+
+  /* HERO */
+  #hero { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 80px 0 60px; }
+  .hero-tag { display: inline-flex; align-items: center; gap: 8px; font-size: .79rem; letter-spacing: .13em; text-transform: uppercase; color: var(--accent2); font-weight: 700; margin-bottom: 24px; }
+  .hero-tag::before { content: ''; width: 28px; height: 2px; background: var(--accent2); border-radius: 2px; }
+  h1 { font-size: clamp(2.8rem, 7vw, 5rem); font-weight: 900; line-height: 1.07; margin-bottom: 20px; }
+  h1 .line1 { display: block; color: var(--text); }
+  h1 .line2 { display: block; background: linear-gradient(110deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .hero-sub { font-size: 1.12rem; color: var(--muted); max-width: 560px; margin-bottom: 40px; line-height: 1.75; }
+  .hero-chips { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 44px; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 99px; border: 1.5px solid var(--border); font-size: .8rem; color: var(--muted); background: var(--card); box-shadow: var(--shadow); transition: border-color .2s, color .2s, box-shadow .2s; }
+  .chip:hover { border-color: var(--accent); color: var(--accent); box-shadow: 0 2px 16px rgba(47,93,232,.15); }
+  .chip-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent2); }
+  .hero-cta { display: flex; gap: 14px; flex-wrap: wrap; }
+  .btn-primary { padding: 13px 28px; border-radius: 10px; font-size: .9rem; font-weight: 700; background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; border: none; cursor: pointer; box-shadow: 0 4px 20px rgba(47,93,232,.35); transition: transform .2s, box-shadow .2s; }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(47,93,232,.45); }
+  .btn-outline { padding: 12px 28px; border-radius: 10px; font-size: .9rem; font-weight: 600; border: 1.5px solid var(--border); color: var(--text); background: var(--card); cursor: pointer; box-shadow: var(--shadow); transition: border-color .2s, box-shadow .2s; }
+  .btn-outline:hover { border-color: var(--accent); box-shadow: var(--glow); }
+  .hero-stats { display: flex; gap: 40px; margin-top: 52px; flex-wrap: wrap; padding-top: 40px; border-top: 1.5px solid var(--border); }
+  .stat-num { font-size: 2rem; font-weight: 900; background: linear-gradient(120deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; line-height: 1; }
+  .stat-label { font-size: .82rem; color: var(--muted); margin-top: 4px; }
+
+  /* ABOUT */
+  #about { background: var(--bg2); }
+  .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
+  .about-text p { color: var(--muted); margin-bottom: 16px; font-size: .97rem; }
+  .about-text p:last-child { margin-bottom: 0; }
+  .about-highlights { display: flex; flex-direction: column; gap: 14px; }
+  .highlight-card { padding: 18px 22px; border-radius: var(--radius); border: 1.5px solid var(--border); background: var(--bg); box-shadow: var(--shadow); transition: border-color .3s, transform .3s, box-shadow .3s; }
+  .highlight-card:hover { border-color: var(--accent); transform: translateX(6px); box-shadow: var(--glow); }
+  .highlight-title { font-weight: 700; font-size: .92rem; margin-bottom: 4px; color: var(--text); }
+  .highlight-sub { font-size: .82rem; color: var(--muted); }
+
+  /* EXPERIENCE */
+  #experience { background: var(--bg); }
+  .timeline { position: relative; padding-left: 32px; }
+  .timeline::before { content: ''; position: absolute; left: 8px; top: 8px; bottom: 8px; width: 2px; background: linear-gradient(to bottom, var(--accent), var(--accent2), rgba(47,93,232,.1)); border-radius: 2px; }
+  .timeline-item { position: relative; margin-bottom: 44px; }
+  .timeline-item:last-child { margin-bottom: 0; }
+  .timeline-dot { position: absolute; left: -28px; top: 6px; width: 14px; height: 14px; border-radius: 50%; background: var(--accent); border: 3px solid var(--bg); box-shadow: 0 0 0 3px rgba(47,93,232,.3); transition: box-shadow .3s; }
+  .timeline-item:hover .timeline-dot { box-shadow: 0 0 0 6px rgba(47,93,232,.18); }
+  .timeline-card { padding: 24px 28px; border-radius: var(--radius); border: 1.5px solid var(--border); background: var(--card); box-shadow: var(--shadow); transition: border-color .3s, box-shadow .3s; }
+  .timeline-card:hover { border-color: var(--accent); box-shadow: var(--glow); }
+  .tl-header { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .tl-title { font-weight: 700; font-size: 1rem; color: var(--text); }
+  .tl-org { font-size: .85rem; color: var(--accent2); margin-top: 3px; font-weight: 600; }
+  .tl-date { font-size: .78rem; color: var(--muted); padding: 4px 12px; border-radius: 99px; border: 1px solid var(--border); white-space: nowrap; background: var(--bg); }
+  .tl-bullets { list-style: none; }
+  .tl-bullets li { font-size: .88rem; color: var(--muted); padding: 4px 0 4px 18px; position: relative; }
+  .tl-bullets li::before { content: '▸'; position: absolute; left: 0; color: var(--accent2); font-size: .75rem; top: 5px; }
+
+  /* PROJECTS */
+  #projects { background: var(--bg2); }
+  .projects-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 22px; }
+  .project-card { padding: 26px; border-radius: var(--radius); border: 1.5px solid var(--border); background: var(--card); box-shadow: var(--shadow); transition: border-color .3s, transform .3s, box-shadow .3s; display: flex; flex-direction: column; }
+  .project-card:hover { border-color: var(--accent); transform: translateY(-5px); box-shadow: 0 12px 40px rgba(47,93,232,.15); }
+  .project-tag { font-size: .71rem; font-weight: 700; letter-spacing: .11em; text-transform: uppercase; color: var(--accent2); margin-bottom: 10px; }
+  .project-title { font-size: 1rem; font-weight: 700; margin-bottom: 12px; color: var(--text); }
+  .project-desc { font-size: .86rem; color: var(--muted); flex: 1; line-height: 1.68; }
+  .project-date { font-size: .78rem; color: var(--muted); margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); font-weight: 500; }
+  .project-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+  .pill { font-size: .71rem; padding: 3px 10px; border-radius: 99px; background: rgba(47,93,232,.07); border: 1px solid rgba(47,93,232,.18); color: var(--accent); font-weight: 500; }
+
+  /* SKILLS */
+  #skills { background: var(--bg); }
+  .skills-wrapper { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 22px; }
+  .skill-group { padding: 26px; border-radius: var(--radius); border: 1.5px solid var(--border); background: var(--card); box-shadow: var(--shadow); transition: border-color .3s, box-shadow .3s; }
+  .skill-group:hover { border-color: var(--accent2); box-shadow: 0 4px 28px rgba(8,145,178,.14); }
+  .skill-group-icon { font-size: 1.6rem; margin-bottom: 12px; }
+  .skill-group-title { font-weight: 700; font-size: .95rem; margin-bottom: 8px; color: var(--text); }
+  .skill-tags { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
+  .skill-tag { font-size: .76rem; padding: 4px 11px; border-radius: 99px; border: 1px solid var(--border); color: var(--muted); background: var(--bg); transition: border-color .2s, color .2s; }
+  .skill-tag:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* PUBLICATIONS */
+  #publications { background: var(--bg2); }
+  .pub-list { display: flex; flex-direction: column; gap: 14px; }
+  .pub-item { padding: 20px 24px; border-radius: var(--radius); border: 1.5px solid var(--border); background: var(--card); box-shadow: var(--shadow); display: flex; gap: 16px; align-items: flex-start; transition: border-color .3s, box-shadow .3s; }
+  .pub-item:hover { border-color: var(--accent); box-shadow: var(--glow); }
+  .pub-icon { width: 38px; height: 38px; border-radius: 10px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; background: rgba(47,93,232,.07); border: 1px solid rgba(47,93,232,.18); }
+  .pub-text .pub-title { font-size: .92rem; font-weight: 700; margin-bottom: 3px; color: var(--text); }
+  .pub-text .pub-venue { font-size: .83rem; color: var(--accent2); font-weight: 600; }
+  .pub-text .pub-year { font-size: .78rem; color: var(--muted); margin-top: 2px; }
+  .pub-doi {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: .76rem; margin-top: 6px;
+    color: var(--accent); border: 1px solid rgba(47,93,232,.25);
+    background: rgba(47,93,232,.06); padding: 3px 10px;
+    border-radius: 99px; font-weight: 600;
+    transition: background .2s, border-color .2s;
+  }
+  .pub-doi:hover { background: rgba(47,93,232,.14); border-color: var(--accent); color: var(--accent); }
+  .pub-doi-placeholder { opacity: .55; cursor: not-allowed; pointer-events: none; }
+
+  /* EDUCATION */
+  #education { background: var(--bg); }
+  .edu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  .edu-card { padding: 28px; border-radius: var(--radius); border: 1.5px solid var(--border); background: var(--card); box-shadow: var(--shadow); transition: border-color .3s, box-shadow .3s; position: relative; overflow: hidden; }
+  .edu-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+  .edu-card:hover { border-color: var(--accent); box-shadow: var(--glow); }
+  .edu-degree { font-weight: 800; font-size: 1rem; margin-bottom: 6px; color: var(--text); }
+  .edu-inst { font-size: .88rem; color: var(--accent2); margin-bottom: 10px; font-weight: 600; }
+  .edu-cgpa { display: inline-flex; align-items: center; gap: 6px; font-size: .8rem; color: var(--muted); padding: 4px 12px; border-radius: 99px; border: 1px solid var(--border); background: var(--bg); }
+  .edu-cgpa strong { color: var(--accent); }
+
+  /* CONTACT */
+  #contact { background: var(--bg2); }
+  .contact-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: start; }
+  .contact-text h3 { font-size: 1.4rem; font-weight: 800; margin-bottom: 14px; color: var(--text); }
+  .contact-text p { color: var(--muted); font-size: .93rem; line-height: 1.75; margin-bottom: 28px; }
+  .contact-links { display: flex; flex-direction: column; gap: 12px; }
+  .contact-link { display: flex; align-items: center; gap: 14px; padding: 14px 18px; border-radius: var(--radius); border: 1.5px solid var(--border); background: var(--bg); color: var(--text); font-size: .88rem; box-shadow: var(--shadow); transition: border-color .3s, box-shadow .3s, transform .2s; }
+  .contact-link:hover { border-color: var(--accent); box-shadow: var(--glow); transform: translateX(4px); color: var(--text); }
+  .contact-link-icon { width: 34px; height: 34px; border-radius: 8px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: rgba(47,93,232,.08); border: 1px solid rgba(47,93,232,.2); font-size: 1rem; }
+  .contact-form { display: flex; flex-direction: column; gap: 14px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-label { font-size: .77rem; color: var(--muted); letter-spacing: .06em; text-transform: uppercase; font-weight: 600; }
+  .form-input, .form-textarea { padding: 12px 16px; border-radius: 10px; border: 1.5px solid var(--border); background: var(--bg); color: var(--text); font-size: .9rem; font-family: var(--font); outline: none; transition: border-color .2s, box-shadow .2s; resize: none; }
+  .form-input:focus, .form-textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(47,93,232,.12); }
+  .form-input::placeholder, .form-textarea::placeholder { color: var(--muted); opacity: .7; }
+  .form-textarea { min-height: 110px; }
+
+  /* FOOTER */
+  footer { text-align: center; padding: 32px 24px; border-top: 1.5px solid var(--border); font-size: .82rem; color: var(--muted); position: relative; z-index: 1; background: var(--bg2); }
+  footer span { color: var(--accent2); font-weight: 600; }
+
+  /* REVEAL */
+  .reveal { opacity: 0; transform: translateY(28px); transition: opacity .6s ease, transform .6s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    .nav-links { display: none; }
+    .hamburger { display: flex; }
+    .about-grid, .contact-inner, .edu-grid { grid-template-columns: 1fr; }
+    .form-row { grid-template-columns: 1fr; }
+    .hero-stats { gap: 24px; }
+    section { padding: 72px 0; }
+    h1 { font-size: 2.4rem; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="canvas-bg"></canvas>
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="nav-inner">
+    <div class="nav-logo">AV</div>
+    <ul class="nav-links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#experience">Experience</a></li>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#skills">Skills</a></li>
+      <li><a href="#publications">Publications</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <button class="hamburger" id="hamburger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+  <div class="mobile-menu" id="mobile-menu">
+    <a href="#about">About</a>
+    <a href="#experience">Experience</a>
+    <a href="#projects">Projects</a>
+    <a href="#skills">Skills</a>
+    <a href="#publications">Publications</a>
+    <a href="#contact">Contact</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="container">
+    <div class="hero-tag">Doctoral Researcher · IISc Bengaluru</div>
+    <h1>
+      <span class="line1">Ashutosh</span>
+      <span class="line2">Vishwakarma</span>
+    </h1>
+    <p class="hero-sub">
+      Thin-film process engineer and nanofabricator working at the intersection of
+      quantum sensing, photonics, and materials science. Building next-generation
+      superconducting detectors and infrared photosensors from the cleanroom up.
+    </p>
+    <div class="hero-chips">
+      <span class="chip"><span class="chip-dot"></span>SNSPD Development</span>
+      <span class="chip"><span class="chip-dot"></span>Reactive Sputtering</span>
+      <span class="chip"><span class="chip-dot"></span>Sub-50 nm Nanowires</span>
+      <span class="chip"><span class="chip-dot"></span>Infrared Photodetection</span>
+      <span class="chip"><span class="chip-dot"></span>Cleanroom Fabrication</span>
+    </div>
+    <div class="hero-cta">
+      <a href="#projects"><button class="btn-primary">View Projects</button></a>
+      <a href="#contact"><button class="btn-outline">Get In Touch</button></a>
+    </div>
+    <div class="hero-stats">
+      <div>
+        <div class="stat-num" data-target="300">0</div>
+        <div class="stat-label">Sputtering Runs</div>
+      </div>
+      <div>
+        <div class="stat-num" data-target="3">0</div>
+        <div class="stat-label">Publications</div>
+      </div>
+      <div>
+        <div class="stat-num" data-target="1">0</div>
+        <div class="stat-label">Patent Filed</div>
+      </div>
+      <div>
+        <div class="stat-num" data-target="5">0</div>
+        <div class="stat-label">Key Projects</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="container">
+    <p class="section-label">About Me</p>
+    <h2 class="section-title">From Atoms to Devices</h2>
+    <div class="about-grid">
+      <div class="about-text reveal">
+        <p>I'm a PhD researcher at the Centre for Nano Science and Engineering (CeNSE), Indian Institute of Science, Bengaluru, specializing in thin-film process engineering and micro/nanofabrication. My doctoral work focuses on developing superconducting nanowire single-photon detectors (SNSPDs) — devices that operate near absolute zero and count individual photons.</p>
+        <p>With over 300 sputtering runs and years of cleanroom experience, I bridge the gap between fundamental materials science and practical device performance. I take pride in correlating process parameters with structural and electrical data to establish reproducible, high-yield fabrication windows.</p>
+        <p>Before research, I worked as a Signal &amp; Telecom Site Engineer with Rail Vikas Nigam Limited, which gave me a strong appreciation for field execution, cross-team coordination, and delivering under strict constraints.</p>
+        <p>Outside the lab, I led IISc's 25-member photography team as Convener — a role that honed my leadership, planning, and communication skills.</p>
+      </div>
+      <div class="about-highlights reveal" style="transition-delay:.15s">
+        <div class="highlight-card">
+          <div class="highlight-title">🎓 Ph.D., Nano Science &amp; Engineering</div>
+          <div class="highlight-sub">Indian Institute of Science, Bengaluru · CGPA 8.5</div>
+        </div>
+        <div class="highlight-card">
+          <div class="highlight-title">🏛 CeNSE Cleanroom</div>
+          <div class="highlight-sub">6+ years · DC/RF sputtering, EBL, RIE, metallization</div>
+        </div>
+        <div class="highlight-card">
+          <div class="highlight-title">🔬 SNSPD Focus</div>
+          <div class="highlight-sub">Improved device T<sub>c</sub> from 2.6 K → ~14.5 K</div>
+        </div>
+        <div class="highlight-card">
+          <div class="highlight-title">📷 Photography Convener</div>
+          <div class="highlight-sub">Led 25-member team at IISc (2022–2024)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="container">
+    <p class="section-label">Experience</p>
+    <h2 class="section-title">Professional Journey</h2>
+    <div class="timeline">
+      <div class="timeline-item reveal">
+        <div class="timeline-dot"></div>
+        <div class="timeline-card">
+          <div class="tl-header">
+            <div>
+              <div class="tl-title">Doctoral Researcher — Thin-Film Process Engineering</div>
+              <div class="tl-org">CeNSE, Indian Institute of Science, Bengaluru</div>
+            </div>
+            <div class="tl-date">2020 – Present</div>
+          </div>
+          <ul class="tl-bullets">
+            <li>Own end-to-end thin-film deposition and nanofabrication processes — sputtering, lithography, etching, and metallization — in a state-of-the-art cleanroom environment.</li>
+            <li>Executed 300+ sputtering runs, developing deep expertise in process parameter optimization and failure analysis.</li>
+            <li>Developed and stabilized sputtering recipes for NbN, CuFeSe₂, and Sb₂Te₃ films through systematic tuning of power, pressure, gas ratio, and substrate temperature.</li>
+            <li>Correlated process parameters with structural (XRD, Raman) and electrical data to identify failure mechanisms and establish reproducible process windows.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="timeline-item reveal" style="transition-delay:.1s">
+        <div class="timeline-dot" style="background:var(--accent2);box-shadow:0 0 0 3px rgba(8,145,178,.3)"></div>
+        <div class="timeline-card">
+          <div class="tl-header">
+            <div>
+              <div class="tl-title">Signal &amp; Telecom Site Engineer</div>
+              <div class="tl-org">Rail Vikas Nigam Limited</div>
+            </div>
+            <div class="tl-date">Aug 2018 – Dec 2019</div>
+          </div>
+          <ul class="tl-bullets">
+            <li>Executed field installation and testing under strict safety, quality, and timeline constraints.</li>
+            <li>Coordinated with multidisciplinary teams across civil, electrical, and telecom domains to deliver on schedule.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="container">
+    <p class="section-label">Research Projects</p>
+    <h2 class="section-title">Key Projects</h2>
+    <div class="projects-grid">
+
+      <div class="project-card reveal">
+        <div class="project-tag">Quantum Sensing · Superconductivity</div>
+        <div class="project-title">SNSPD NbN Thin-Film Process Development</div>
+        <div class="project-desc">
+          Debugged and stabilized reactive DC sputtering of ultra-thin NbN films, improving
+          device critical temperature (T<sub>c</sub>) from 2.6 K to ~14.5 K through stoichiometry
+          control and disorder engineering. Established lithography and RIE process windows
+          for sub-50 nm nanowires, and developed an electrical-characterization-based model to
+          comment on device sensitivity. Analyzed switching behavior and event statistics of
+          NbN meander and spiral SNSPD geometries.
+        </div>
+        <div class="project-pills">
+          <span class="pill">Sputtering</span>
+          <span class="pill">Sub-50 nm EBL</span>
+          <span class="pill">RIE</span>
+          <span class="pill">SEM</span>
+          <span class="pill">XRD</span>
+          <span class="pill">Raman</span>
+          <span class="pill">XPS</span>
+          <span class="pill">Hall Measurement</span>
+          <span class="pill">Cryogenics</span>
+          <span class="pill">Electrical Characterization</span>
+          <span class="pill">Python</span>
+        </div>
+        <div class="project-date">Aug 2024 – Dec 2025</div>
+      </div>
+
+      <div class="project-card reveal" style="transition-delay:.08s">
+        <div class="project-tag">Optoelectronics · Heterojunctions</div>
+        <div class="project-title">Sb₂Te₃ Heterojunction Stack Process Integration</div>
+        <div class="project-desc">
+          Integrated multilayer Sb₂Te₃/TiO₂ and Sb₂Te₃/TMDC stacks with controlled interfaces
+          for broadband photodetection spanning 400 nm to 1700 nm. Improved film crystallinity
+          and interface quality through sputtering and annealing optimization, achieving
+          significantly reduced dark current across the heterostack.
+        </div>
+        <div class="project-pills">
+          <span class="pill">Sputtering</span>
+          <span class="pill">RIE</span>
+          <span class="pill">SEM</span>
+          <span class="pill">XRD</span>
+          <span class="pill">Raman</span>
+          <span class="pill">XPS</span>
+          <span class="pill">Hall Measurement</span>
+          <span class="pill">Electrical Characterization</span>
+          <span class="pill">Python</span>
+        </div>
+        <div class="project-date">Jan 2024 – Aug 2024</div>
+      </div>
+
+      <div class="project-card reveal" style="transition-delay:.16s">
+        <div class="project-tag">Infrared Sensing · Bolometry</div>
+        <div class="project-title">CuFeSe₂ Nanocrystal Bolometric Sensor</div>
+        <div class="project-desc">
+          Developed solution-processed CuFeSe₂ nanocrystal films with controlled thickness
+          and uniformity for uncooled bolometric sensing. Linked material synthesis and film
+          processing conditions with temperature-dependent resistance response, validating
+          bolometric operation. Established electrical characterization protocols to extract
+          TCR values comparable to commercial VOx devices.
+        </div>
+        <div class="project-pills">
+          <span class="pill">TCR Extraction</span>
+          <span class="pill">FTIR</span>
+          <span class="pill">UV-Vis Spectroscopy</span>
+          <span class="pill">SEM</span>
+          <span class="pill">Raman</span>
+          <span class="pill">Dektak Profilometry</span>
+        </div>
+        <div class="project-date">2021 – 2023</div>
+      </div>
+
+      <div class="project-card reveal" style="transition-delay:.24s">
+        <div class="project-tag">SWIR Absorbers · Process Optimization</div>
+        <div class="project-title">CuFeSe₂ Thin-Film Process Optimization</div>
+        <div class="project-desc">
+          Developed DC sputtering recipes with controlled stoichiometry and surface morphology
+          for CuFeSe₂ SWIR absorbers. Optimized post-deposition annealing across 100–400 °C
+          to systematically improve crystallinity and study the electrical photoresponse of
+          fabricated devices.
+        </div>
+        <div class="project-pills">
+          <span class="pill">TCR Extraction</span>
+          <span class="pill">FTIR</span>
+          <span class="pill">UV-Vis Spectroscopy</span>
+          <span class="pill">SEM</span>
+          <span class="pill">Raman</span>
+          <span class="pill">Dektak Profilometry</span>
+          <span class="pill">XPS</span>
+        </div>
+        <div class="project-date">Dec 2022 – Jan 2023</div>
+      </div>
+
+      <div class="project-card reveal" style="transition-delay:.32s">
+        <div class="project-tag">Coming Soon · More Projects</div>
+        <div class="project-title">Additional Projects</div>
+        <div class="project-desc" style="display:flex;align-items:center;justify-content:center;min-height:80px;color:var(--muted);font-style:italic;text-align:center;">
+          More projects to be added here. This card is a placeholder for upcoming work.
+        </div>
+        <div class="project-date">—</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="container">
+    <p class="section-label">Technical Skills</p>
+    <h2 class="section-title">Expertise</h2>
+    <div class="skills-wrapper">
+      <div class="skill-group reveal">
+        <div class="skill-group-icon">⚡</div>
+        <div class="skill-group-title">Thin-Film Process Engineering</div>
+        <p style="font-size:.84rem;color:var(--muted);line-height:1.65">DC/RF magnetron sputtering of metals, nitrides, and chalcogenides. Reactive sputtering, process window development, stoichiometry control, and rapid thermal annealing.</p>
+        <div class="skill-tags">
+          <span class="skill-tag">DC Magnetron Sputtering</span>
+          <span class="skill-tag">RF Sputtering</span>
+          <span class="skill-tag">Reactive Sputtering</span>
+          <span class="skill-tag">NbN Deposition</span>
+          <span class="skill-tag">Chalcogenides</span>
+          <span class="skill-tag">RTA</span>
+        </div>
+      </div>
+      <div class="skill-group reveal" style="transition-delay:.1s">
+        <div class="skill-group-icon">🔬</div>
+        <div class="skill-group-title">Micro/Nanofabrication</div>
+        <p style="font-size:.84rem;color:var(--muted);line-height:1.65">Photolithography (Heidelberg µPG 501), e-beam lithography, dose optimization, sub-50 nm patterning, RIE, and metal lift-off.</p>
+        <div class="skill-tags">
+          <span class="skill-tag">Photolithography</span>
+          <span class="skill-tag">E-beam Lithography</span>
+          <span class="skill-tag">Sub-50 nm Patterning</span>
+          <span class="skill-tag">RIE</span>
+          <span class="skill-tag">Metal Lift-off</span>
+          <span class="skill-tag">Dose Optimization</span>
+        </div>
+      </div>
+      <div class="skill-group reveal" style="transition-delay:.2s">
+        <div class="skill-group-icon">📊</div>
+        <div class="skill-group-title">Metrology &amp; Characterization</div>
+        <p style="font-size:.84rem;color:var(--muted);line-height:1.65">Structural and electrical characterization to correlate process parameters with device performance.</p>
+        <div class="skill-tags">
+          <span class="skill-tag">XRD</span>
+          <span class="skill-tag">XPS</span>
+          <span class="skill-tag">SEM</span>
+          <span class="skill-tag">FTIR</span>
+          <span class="skill-tag">Raman</span>
+          <span class="skill-tag">UV-Vis Spectroscopy</span>
+          <span class="skill-tag">Dektak Profilometry</span>
+          <span class="skill-tag">Hall Measurements</span>
+          <span class="skill-tag">TCR Extraction</span>
+          <span class="skill-tag">Cryogenics</span>
+        </div>
+      </div>
+      <div class="skill-group reveal" style="transition-delay:.3s">
+        <div class="skill-group-icon">💻</div>
+        <div class="skill-group-title">Data &amp; Layout Tools</div>
+        <p style="font-size:.84rem;color:var(--muted);line-height:1.65">Data analysis, visualization, and mask design for fabrication workflows.</p>
+        <div class="skill-tags">
+          <span class="skill-tag">MATLAB</span>
+          <span class="skill-tag">Python</span>
+          <span class="skill-tag">KLayout</span>
+          <span class="skill-tag">CleWin</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PUBLICATIONS -->
+<section id="publications">
+  <div class="container">
+    <p class="section-label">Research Output</p>
+    <h2 class="section-title">Publications &amp; Patents</h2>
+    <p style="font-size:.84rem;color:var(--muted);margin-bottom:28px;margin-top:-36px;">
+      * Replace DOI placeholders below with your actual DOI numbers to activate the links.
+    </p>
+    <div class="pub-list">
+
+      <div class="pub-item reveal">
+        <div class="pub-icon">📄</div>
+        <div class="pub-text">
+          <div class="pub-title">A. Vishwakarma et al. — Journal Article</div>
+          <div class="pub-venue">Physica Status Solidi (Rapid Research Letters)</div>
+          <div class="pub-year">2024</div>
+          <a class="pub-doi pub-doi-placeholder" href="#" title="Replace with actual DOI">
+            🔗 DOI: 10.XXXX/pssr.XXXXXXX
+          </a>
+        </div>
+      </div>
+
+      <div class="pub-item reveal" style="transition-delay:.08s">
+        <div class="pub-icon">📄</div>
+        <div class="pub-text">
+          <div class="pub-title">A. Vishwakarma et al. — Conference Proceedings</div>
+          <div class="pub-venue">IEEE CLEO–PR Conference</div>
+          <div class="pub-year">2024</div>
+          <a class="pub-doi pub-doi-placeholder" href="#" title="Replace with actual DOI">
+            🔗 DOI: 10.XXXX/CLEOPR.XXXX.XXXXXXX
+          </a>
+        </div>
+      </div>
+
+      <div class="pub-item reveal" style="transition-delay:.16s">
+        <div class="pub-icon">📄</div>
+        <div class="pub-text">
+          <div class="pub-title">A. Vishwakarma et al. — Conference Proceedings</div>
+          <div class="pub-venue">IEEE Conference</div>
+          <div class="pub-year">2025</div>
+          <a class="pub-doi pub-doi-placeholder" href="#" title="Replace with actual DOI">
+            🔗 DOI: 10.XXXX/XXXXXX.XXXX.XXXXXXX
+          </a>
+        </div>
+      </div>
+
+      <div class="pub-item reveal" style="transition-delay:.24s">
+        <div class="pub-icon">🔒</div>
+        <div class="pub-text">
+          <div class="pub-title">Indian Patent Filed</div>
+          <div class="pub-venue">"Heterojunction Stacks for Optoelectronic Applications"</div>
+          <div class="pub-year">Filed 2023 — Pending</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- EDUCATION -->
+<section id="education">
+  <div class="container">
+    <p class="section-label">Education</p>
+    <h2 class="section-title">Academic Background</h2>
+    <div class="edu-grid">
+      <div class="edu-card reveal">
+        <div class="edu-degree">Ph.D. — Nano Science &amp; Engineering</div>
+        <div class="edu-inst">Indian Institute of Science (IISc), Bengaluru</div>
+        <div class="edu-cgpa">CGPA: <strong>8.5 / 10</strong></div>
+      </div>
+      <div class="edu-card reveal" style="transition-delay:.1s">
+        <div class="edu-degree">B.E. — Electronics &amp; Telecommunication</div>
+        <div class="edu-inst">Chouksey Engineering College</div>
+        <div class="edu-cgpa">CGPA: <strong>8.1 / 10</strong></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="container">
+    <p class="section-label">Get In Touch</p>
+    <h2 class="section-title">Contact</h2>
+    <div class="contact-inner">
+      <div class="reveal">
+        <div class="contact-text">
+          <h3>Let's Connect</h3>
+          <p>I'm open to research collaborations, industry opportunities in advanced semiconductor / photonics process engineering, and conversations about quantum sensing and infrared detector technology.</p>
+        </div>
+        <div class="contact-links">
+          <a class="contact-link" href="mailto:ashutoshv@iisc.ac.in">
+            <div class="contact-link-icon">✉</div>
+            ashutoshv@iisc.ac.in
+          </a>
+          <a class="contact-link" href="tel:+919893839222">
+            <div class="contact-link-icon">📞</div>
+            +91-9893839222
+          </a>
+          <div class="contact-link" style="cursor:default">
+            <div class="contact-link-icon">📍</div>
+            Bengaluru, India
+          </div>
+          <a class="contact-link" href="https://www.iisc.ac.in" target="_blank" rel="noopener">
+            <div class="contact-link-icon">🏛</div>
+            CeNSE, Indian Institute of Science
+          </a>
+        </div>
+      </div>
+      <form class="contact-form reveal" style="transition-delay:.15s" onsubmit="handleForm(event)">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Name</label>
+            <input class="form-input" type="text" placeholder="Your name" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email</label>
+            <input class="form-input" type="email" placeholder="your@email.com" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Subject</label>
+          <input class="form-input" type="text" placeholder="Research collaboration, job opportunity…" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Message</label>
+          <textarea class="form-textarea" placeholder="Tell me what's on your mind…" required></textarea>
+        </div>
+        <button type="submit" class="btn-primary" style="align-self:flex-start">Send Message</button>
+        <div id="form-success" style="display:none;color:var(--accent2);font-size:.88rem;margin-top:4px;font-weight:600">✓ Thanks! I'll get back to you soon.</div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>Designed &amp; built by <span>Ashutosh Vishwakarma</span> · CeNSE, IISc Bengaluru · 2025</p>
+</footer>
+
+<script>
+/* ─── Semiconductor Crystal Lattice Animation ─── */
+(function () {
+  const canvas = document.getElementById('canvas-bg');
+  const ctx = canvas.getContext('2d');
+  let W, H, t = 0;
+
+  function resize() {
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  /* Hexagonal lattice parameters */
+  const SPACING = 64;
+  const DX = SPACING;
+  const DY = SPACING * Math.sqrt(3) / 2;
+
+  /* Charge carriers (electrons hopping along bonds) */
+  class Carrier {
+    constructor() { this.reset(); }
+    reset() {
+      /* pick a random lattice row/col as start */
+      this.row = Math.floor(Math.random() * (H / DY + 4)) - 2;
+      this.col = Math.floor(Math.random() * (W / DX + 4)) - 2;
+      this.progress = Math.random(); /* 0..1 along current bond */
+      /* direction: 0=right, 1=lower-right, 2=lower-left (hex neighbours) */
+      this.dir = Math.floor(Math.random() * 6);
+      this.speed = 0.004 + Math.random() * 0.006;
+      this.alpha = 0.4 + Math.random() * 0.5;
+    }
+    /* Return pixel position of lattice node (row, col) */
+    nodePos(row, col) {
+      const x = col * DX + (row % 2 === 0 ? 0 : DX / 2);
+      const y = row * DY;
+      return { x, y };
+    }
+    /* 6 hex directions expressed as (dRow, dCol) */
+    neighbor(row, col, dir) {
+      const dirs = [
+        [0, 1], [1, 1], [1, 0],
+        [0, -1], [-1, 0], [-1, -1]
+      ];
+      const [dr, dc] = dirs[dir % 6];
+      return [row + dr, col + dc];
+    }
+    update() {
+      this.progress += this.speed;
+      if (this.progress >= 1) {
+        this.progress = 0;
+        const [nr, nc] = this.neighbor(this.row, this.col, this.dir);
+        this.row = nr; this.col = nc;
+        this.dir = Math.floor(Math.random() * 6);
+        /* retire off-screen */
+        const p = this.nodePos(this.row, this.col);
+        if (p.x < -DX * 2 || p.x > W + DX * 2 || p.y < -DY * 2 || p.y > H + DY * 2) {
+          this.reset();
+        }
+      }
+    }
+    draw() {
+      const a = this.nodePos(this.row, this.col);
+      const [nr, nc] = this.neighbor(this.row, this.col, this.dir);
+      const b = this.nodePos(nr, nc);
+      const x = a.x + (b.x - a.x) * this.progress;
+      const y = a.y + (b.y - a.y) * this.progress;
+
+      /* glow */
+      const g = ctx.createRadialGradient(x, y, 0, x, y, 8);
+      g.addColorStop(0, `rgba(47,93,232,${this.alpha})`);
+      g.addColorStop(1, 'rgba(47,93,232,0)');
+      ctx.beginPath();
+      ctx.arc(x, y, 8, 0, Math.PI * 2);
+      ctx.fillStyle = g;
+      ctx.fill();
+
+      /* core dot */
+      ctx.beginPath();
+      ctx.arc(x, y, 2.5, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(8,145,178,${this.alpha})`;
+      ctx.fill();
+    }
+  }
+
+  const carriers = Array.from({ length: 28 }, () => new Carrier());
+
+  function drawLattice(t) {
+    const rows = Math.ceil(H / DY) + 4;
+    const cols = Math.ceil(W / DX) + 4;
+
+    /* bonds */
+    ctx.lineWidth = 0.8;
+    const dirs = [[0,1],[1,1],[1,0]]; /* draw each bond once */
+    for (let r = -2; r < rows; r++) {
+      for (let c = -2; c < cols; c++) {
+        const ax = c * DX + (r % 2 === 0 ? 0 : DX / 2);
+        const ay = r * DY;
+        for (const [dr, dc] of dirs) {
+          const bx = (c + dc) * DX + ((r + dr) % 2 === 0 ? 0 : DX / 2);
+          const by = (r + dr) * DY;
+          ctx.beginPath();
+          ctx.moveTo(ax, ay); ctx.lineTo(bx, by);
+          ctx.strokeStyle = 'rgba(47,93,232,0.09)';
+          ctx.stroke();
+        }
+      }
+    }
+
+    /* atoms */
+    for (let r = -2; r < rows; r++) {
+      for (let c = -2; c < cols; c++) {
+        const x = c * DX + (r % 2 === 0 ? 0 : DX / 2);
+        const y = r * DY;
+        const pulse = Math.sin(t * 0.0012 + r * 0.8 + c * 0.6) * 0.25 + 0.75;
+        const radius = 3.5 * pulse;
+
+        /* outer glow ring */
+        ctx.beginPath();
+        ctx.arc(x, y, radius + 2.5, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(47,93,232,${0.05 * pulse})`;
+        ctx.fill();
+
+        /* atom core */
+        ctx.beginPath();
+        ctx.arc(x, y, radius, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(47,93,232,${0.22 * pulse})`;
+        ctx.fill();
+      }
+    }
+  }
+
+  function frame(ts) {
+    t = ts;
+    ctx.clearRect(0, 0, W, H);
+    drawLattice(t);
+    carriers.forEach(c => { c.update(); c.draw(); });
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+
+/* ─── Nav scroll ─── */
+window.addEventListener('scroll', () => {
+  document.getElementById('nav').classList.toggle('scrolled', window.scrollY > 20);
+});
+
+/* ─── Hamburger ─── */
+document.getElementById('hamburger').addEventListener('click', () => {
+  document.getElementById('mobile-menu').classList.toggle('open');
+});
+document.querySelectorAll('#mobile-menu a').forEach(a =>
+  a.addEventListener('click', () => document.getElementById('mobile-menu').classList.remove('open'))
+);
+
+/* ─── Counter animation ─── */
+function animateCounters() {
+  document.querySelectorAll('[data-target]').forEach(el => {
+    const target = +el.dataset.target;
+    const suffix = target >= 10 ? '+' : '';
+    let start = null;
+    const step = ts => {
+      if (!start) start = ts;
+      const p = Math.min((ts - start) / 1400, 1);
+      const ease = 1 - Math.pow(1 - p, 3);
+      el.textContent = Math.floor(ease * target) + suffix;
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  });
+}
+
+/* ─── Scroll reveal ─── */
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.12 });
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+const counterIO = new IntersectionObserver(([e]) => {
+  if (e.isIntersecting) { animateCounters(); counterIO.disconnect(); }
+}, { threshold: 0.5 });
+const statsEl = document.querySelector('.hero-stats');
+if (statsEl) counterIO.observe(statsEl);
+
+/* ─── Active nav link ─── */
+const sections = document.querySelectorAll('section[id]');
+const navLinks = document.querySelectorAll('.nav-links a');
+window.addEventListener('scroll', () => {
+  let cur = '';
+  sections.forEach(s => { if (window.scrollY >= s.offsetTop - 120) cur = s.id; });
+  navLinks.forEach(a => {
+    a.style.color = a.getAttribute('href') === '#' + cur ? 'var(--accent)' : '';
+    a.style.fontWeight = a.getAttribute('href') === '#' + cur ? '700' : '';
+  });
+});
+
+/* ─── Form ─── */
+function handleForm(e) {
+  e.preventDefault();
+  e.target.reset();
+  const s = document.getElementById('form-success');
+  s.style.display = 'block';
+  setTimeout(() => { s.style.display = 'none'; }, 4000);
+}
+</script>
+</body>
+</html>
